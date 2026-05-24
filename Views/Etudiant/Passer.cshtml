@@ -1,0 +1,127 @@
+@model QuizPlatform.Models.ViewModels.QuizPassageViewModel
+
+@{
+    ViewData["Title"] = Model.Titre;
+}
+
+<!-- Barre sticky avec minuteur -->
+<div class="sticky-top bg-dark text-white py-2 mb-4" style="z-index:100">
+    <div class="container d-flex justify-content-between align-items-center">
+        <span class="fw-semibold">
+            <i class="bi bi-patch-question-fill text-warning me-2"></i>@Model.Titre
+        </span>
+        <span class="badge bg-warning text-dark fs-6" id="minuteur">
+            <i class="bi bi-clock me-1"></i>
+            <span id="temps">@Model.DureeMinutes:00</span>
+        </span>
+    </div>
+</div>
+
+<div class="row justify-content-center">
+<div class="col-lg-8">
+
+@if (!string.IsNullOrEmpty(Model.Description))
+{
+    <div class="alert alert-light border mb-4">
+        <i class="bi bi-info-circle me-2"></i>@Model.Description
+    </div>
+}
+
+<form asp-controller="Etudiant" asp-action="Soumettre" method="post" id="quizForm">
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="QuizId" value="@Model.QuizId" />
+    <input type="hidden" name="Titre" value="@Model.Titre" />
+
+    @for (int i = 0; i < Model.Questions.Count; i++)
+    {
+        var question = Model.Questions[i];
+
+        <input type="hidden" name="Questions[@i].QuestionId" value="@question.QuestionId" />
+        <input type="hidden" name="Questions[@i].Enonce" value="@question.Enonce" />
+        <input type="hidden" name="Questions[@i].Ordre" value="@question.Ordre" />
+
+        <div class="card mb-4 shadow-sm">
+            <div class="card-header d-flex align-items-center gap-2">
+                <span class="badge bg-dark rounded-pill">@(i + 1)</span>
+                <span class="fw-semibold">@question.Enonce</span>
+            </div>
+            <div class="card-body">
+                @for (int j = 0; j < question.Choix.Count; j++)
+                {
+                    var choix = question.Choix[j];
+
+                    <!-- Champs cachés pour que le model binding fonctionne -->
+                    <input type="hidden"
+                           name="Questions[@i].Choix[@j].Id"
+                           value="@choix.Id" />
+                    <input type="hidden"
+                           name="Questions[@i].Choix[@j].Texte"
+                           value="@choix.Texte" />
+
+                    <div class="form-check mb-2 p-0">
+                        <label class="d-flex align-items-center gap-3 p-3 rounded border
+                                      choix-label w-100"
+                               style="cursor:pointer"
+                               id="label-@(i)-@(j)">
+                            <input class="form-check-input m-0 flex-shrink-0"
+                                   type="radio"
+                                   name="Questions[@i].ChoixSelectionneId"
+                                   value="@choix.Id"
+                                   onchange="highlightChoix(@i, @j)"
+                                   style="width:18px;height:18px" />
+                            @choix.Texte
+                        </label>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+
+    <div class="d-flex justify-content-between align-items-center mb-5">
+        <span class="text-muted small">
+            <i class="bi bi-info-circle me-1"></i>
+            Répondez à toutes les questions avant de soumettre
+        </span>
+        <button type="submit" class="btn btn-success px-5" id="btnSoumettre">
+            <i class="bi bi-send me-2"></i>Soumettre mes réponses
+        </button>
+    </div>
+
+</form>
+</div>
+</div>
+
+@section Scripts {
+<script>
+    // ── Minuteur ──
+    const totalSecondes = @Model.DureeMinutes * 60;
+    let restant = totalSecondes;
+
+    const timer = setInterval(() => {
+        restant--;
+        const m = Math.floor(restant / 60).toString().padStart(2, '0');
+        const s = (restant % 60).toString().padStart(2, '0');
+        document.getElementById('temps').textContent = `${m}:${s}`;
+
+        if (restant <= 60) {
+            document.getElementById('minuteur').classList.replace('bg-warning', 'bg-danger');
+            document.getElementById('minuteur').classList.replace('text-dark', 'text-white');
+        }
+        if (restant <= 0) {
+            clearInterval(timer);
+            document.getElementById('quizForm').submit();
+        }
+    }, 1000);
+
+    // ── Mise en évidence du choix sélectionné ──
+    function highlightChoix(qi, ci) {
+        // Retirer la mise en évidence de tous les choix de cette question
+        document.querySelectorAll(`[id^="label-${qi}-"]`).forEach(el => {
+            el.classList.remove('border-dark', 'bg-light');
+        });
+        // Mettre en évidence le choix sélectionné
+        document.getElementById(`label-${qi}-${ci}`)
+                .classList.add('border-dark', 'bg-light');
+    }
+</script>
+}

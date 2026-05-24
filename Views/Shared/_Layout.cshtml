@@ -1,0 +1,84 @@
+﻿<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] — QuizPlatform</title>
+
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet" />
+
+    <style>
+        body { background-color: #f8f9fa; }
+        .navbar-brand { font-weight: 700; letter-spacing: -0.5px; }
+        .card { border: 1px solid #e9ecef; border-radius: 12px; }
+        .btn { border-radius: 8px; }
+        .badge { border-radius: 6px; }
+        .alert-flash { border-radius: 10px; border: none; }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
+        <div class="container">
+
+            <!-- Logo → retour à l'accueil -->
+            <a class="navbar-brand" asp-controller="Home" asp-action="Index">
+                <i class="bi bi-patch-question-fill text-warning me-2"></i>QuizPlatform
+            </a>
+
+            <div class="navbar-nav ms-auto d-flex flex-row gap-2">
+
+                @{
+                    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+                    var estEspaceEnseignant = controller == "Quiz";
+                    var estEspaceEtudiant   = controller == "Etudiant";
+                }
+
+                @if (estEspaceEnseignant)
+                {
+                    <span class="navbar-text text-warning me-2 small">
+                        <i class="bi bi-person-workspace me-1"></i>Espace Enseignant
+                    </span>
+                    <a class="nav-link" asp-controller="Quiz" asp-action="Index">
+                        <i class="bi bi-list-ul me-1"></i>Mes Quiz
+                    </a>
+                    <a class="nav-link" asp-controller="Quiz" asp-action="Create">
+                        <i class="bi bi-plus-circle me-1"></i>Créer
+                    </a>
+                }
+                else if (estEspaceEtudiant)
+                {
+                    <span class="navbar-text text-info me-2 small">
+                        <i class="bi bi-mortarboard me-1"></i>Espace Étudiant
+                    </span>
+                    <a class="nav-link" asp-controller="Etudiant" asp-action="Index">
+                        <i class="bi bi-play-circle me-1"></i>Quiz disponibles
+                    </a>
+                    <a class="nav-link" asp-controller="Etudiant" asp-action="Historique">
+                        <i class="bi bi-clock-history me-1"></i>Mon historique
+                    </a>
+                }
+
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+
+        @if (TempData["Succes"] != null)
+        {
+            <div class="alert alert-success alert-flash mb-4">
+                <i class="bi bi-check-circle me-2"></i>@TempData["Succes"]
+            </div>
+        }
+
+        @RenderBody()
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

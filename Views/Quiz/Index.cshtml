@@ -1,0 +1,74 @@
+@model IEnumerable<QuizPlatform.Models.Quiz>
+
+@{
+    ViewData["Title"] = "Liste des Quiz";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 mb-1">Mes Quiz</h1>
+        <p class="text-muted mb-0">@Model.Count() quiz créé(s)</p>
+    </div>
+    <a asp-action="Create" class="btn btn-dark">
+        <i class="bi bi-plus-circle me-2"></i>Créer un quiz
+    </a>
+</div>
+
+@if (!Model.Any())
+{
+    <!-- État vide -->
+    <div class="text-center py-5">
+        <i class="bi bi-journal-x fs-1 text-muted"></i>
+        <p class="text-muted mt-3">Aucun quiz pour l'instant.</p>
+        <a asp-action="Create" class="btn btn-dark mt-2">Créer mon premier quiz</a>
+    </div>
+}
+else
+{
+    <div class="row g-3">
+        @foreach (var quiz in Model)
+        {
+            <div class="col-md-6 col-lg-4">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <h5 class="card-title mb-0">@quiz.Titre</h5>
+                            <span class="badge bg-secondary ms-2">
+                                <i class="bi bi-clock me-1"></i>@quiz.DureeMinutes min
+                            </span>
+                        </div>
+
+                        <p class="card-text text-muted small">
+                            @(quiz.Description.Length > 80
+                                ? quiz.Description.Substring(0, 80) + "…"
+                                : quiz.Description)
+                        </p>
+
+                        <div class="d-flex align-items-center gap-2 mt-3">
+                            <span class="badge bg-light text-dark border">
+                                <i class="bi bi-question-circle me-1"></i>
+                                @quiz.Questions.Count question(s)
+                            </span>
+                            <small class="text-muted ms-auto">
+                                @quiz.DateCreation.ToString("dd/MM/yyyy")
+                            </small>
+                        </div>
+                    </div>
+                    <div class="card-footer bg-white border-top-0 d-flex gap-2">
+                        <a asp-action="Details" asp-route-id="@quiz.Id"
+                           class="btn btn-sm btn-outline-dark flex-grow-1">
+                            <i class="bi bi-eye me-1"></i>Voir
+                        </a>
+                        <form asp-action="Delete" asp-route-id="@quiz.Id" method="post"
+                              onsubmit="return confirm('Supprimer ce quiz ?')">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-sm btn-outline-danger">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

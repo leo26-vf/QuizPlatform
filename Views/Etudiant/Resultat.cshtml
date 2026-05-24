@@ -1,0 +1,102 @@
+@model QuizPlatform.Models.ViewModels.QuizResultatViewModel
+
+@{
+    ViewData["Title"] = "Résultat";
+    var couleur = Model.Pourcentage >= 80 ? "success"
+                : Model.Pourcentage >= 50 ? "warning"
+                : "danger";
+    var minutes = Model.DureeSecondes / 60;
+    var secondes = Model.DureeSecondes % 60;
+}
+
+<div class="row justify-content-center">
+<div class="col-lg-7">
+
+    <!-- Carte score principal -->
+    <div class="card text-center shadow mb-4">
+        <div class="card-body py-5">
+            <h1 class="display-1 fw-bold text-@couleur">
+                @Model.ScoreObtenu/@Model.TotalQuestions
+            </h1>
+            <p class="fs-4 text-muted mb-3">@Model.TitreQuiz</p>
+
+            <!-- Barre de progression -->
+            <div class="progress mb-3" style="height:12px;border-radius:6px">
+                <div class="progress-bar bg-@couleur"
+                     style="width:@Model.Pourcentage%">
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-center gap-4 mt-3">
+                <div>
+                    <div class="fs-4 fw-bold text-@couleur">@Model.Pourcentage%</div>
+                    <div class="small text-muted">Score</div>
+                </div>
+                <div>
+                    <div class="fs-4 fw-bold">@Model.ScoreObtenu</div>
+                    <div class="small text-muted">Bonnes réponses</div>
+                </div>
+                <div>
+                    <div class="fs-4 fw-bold">@(Model.TotalQuestions - Model.ScoreObtenu)</div>
+                    <div class="small text-muted">Erreurs</div>
+                </div>
+                <div>
+                    <div class="fs-4 fw-bold">@minutes'@secondes"</div>
+                    <div class="small text-muted">Durée</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Correction détaillée -->
+    <h5 class="mb-3">
+        <i class="bi bi-list-check me-2"></i>Correction détaillée
+    </h5>
+
+    @foreach (var (correction, index) in Model.Corrections.Select((c, i) => (c, i)))
+    {
+        <div class="card mb-3 border-@(correction.EstCorrect ? "success" : "danger")">
+            <div class="card-header d-flex align-items-center gap-2
+                        bg-@(correction.EstCorrect ? "success" : "danger") bg-opacity-10">
+                @if (correction.EstCorrect)
+                {
+                    <i class="bi bi-check-circle-fill text-success"></i>
+                }
+                else
+                {
+                    <i class="bi bi-x-circle-fill text-danger"></i>
+                }
+                <span class="fw-semibold">Q@(index + 1). @correction.Enonce</span>
+            </div>
+            <div class="card-body">
+                <div class="d-flex flex-column gap-2">
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="badge bg-secondary" style="min-width:110px">Ta réponse</span>
+                        <span class="@(correction.EstCorrect ? "text-success fw-semibold" : "text-danger")">
+                            @correction.ReponseEtudiant
+                        </span>
+                    </div>
+                    @if (!correction.EstCorrect)
+                    {
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="badge bg-success" style="min-width:110px">Bonne réponse</span>
+                            <span class="text-success fw-semibold">@correction.BonneReponse</span>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+
+    <!-- Actions après résultat -->
+    <div class="d-flex gap-2 mb-5">
+        <a asp-action="Index" class="btn btn-outline-dark">
+            <i class="bi bi-arrow-left me-2"></i>Retour aux quiz
+        </a>
+        <a asp-action="Historique" class="btn btn-outline-secondary">
+            <i class="bi bi-clock-history me-2"></i>Voir mon historique
+        </a>
+    </div>
+
+</div>
+</div>

@@ -1,0 +1,157 @@
+@model QuizPlatform.Models.ViewModels.QuizCreateViewModel
+
+@{
+    ViewData["Title"] = "Créer un quiz";
+}
+
+<div class="row justify-content-center">
+<div class="col-lg-8">
+
+<div class="d-flex align-items-center mb-4">
+    <a asp-action="Index" class="btn btn-outline-secondary btn-sm me-3">
+        <i class="bi bi-arrow-left"></i>
+    </a>
+    <h1 class="h3 mb-0">Créer un quiz</h1>
+</div>
+
+<form asp-action="Create" method="post" id="quizForm">
+    @Html.AntiForgeryToken()
+
+    <!-- Informations générales -->
+    <div class="card mb-4">
+        <div class="card-header fw-500">
+            <i class="bi bi-info-circle me-2"></i>Informations générales
+        </div>
+        <div class="card-body">
+
+            <div class="mb-3">
+                <label asp-for="Titre" class="form-label fw-semibold"></label>
+                <input asp-for="Titre" class="form-control" placeholder="Ex: Quiz de mathématiques" />
+                <span asp-validation-for="Titre" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Description" class="form-label fw-semibold"></label>
+                <textarea asp-for="Description" class="form-control" rows="2"
+                          placeholder="Décrivez le contenu de ce quiz..."></textarea>
+            </div>
+
+            <div class="mb-1">
+                <label asp-for="DureeMinutes" class="form-label fw-semibold"></label>
+                <div class="input-group" style="max-width: 200px;">
+                    <input asp-for="DureeMinutes" class="form-control" type="number" min="1" max="180" />
+                    <span class="input-group-text">minutes</span>
+                </div>
+                <span asp-validation-for="DureeMinutes" class="text-danger small"></span>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Zone des questions -->
+    <div id="questions-container"></div>
+
+    <div class="d-flex gap-2 mb-5">
+        <button type="button" class="btn btn-outline-dark" onclick="ajouterQuestion()">
+            <i class="bi bi-plus-circle me-2"></i>Ajouter une question
+        </button>
+        <button type="submit" class="btn btn-dark ms-auto px-4" id="btnSoumettre" disabled>
+            <i class="bi bi-save me-2"></i>Enregistrer le quiz
+        </button>
+    </div>
+
+</form>
+
+</div>
+</div>
+
+@section Scripts {
+<script>
+    let questionIndex = 0;
+
+    function ajouterQuestion() {
+        const container = document.getElementById('questions-container');
+        const i = questionIndex;
+
+        const html = `
+        <div class="card mb-3" id="question-${i}">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span class="fw-semibold">
+                    <i class="bi bi-question-circle me-2"></i>Question ${i + 1}
+                </span>
+                <button type="button" class="btn btn-sm btn-outline-danger"
+                        onclick="supprimerQuestion(${i})">
+                    <i class="bi bi-trash"></i>
+                </button>
+            </div>
+            <div class="card-body">
+
+                <input type="hidden" name="Questions[${i}].Ordre" value="${i}" />
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Énoncé</label>
+                    <input type="text"
+                           name="Questions[${i}].Enonce"
+                           class="form-control"
+                           placeholder="Ex: Quelle est la capitale de la France ?"
+                           required />
+                </div>
+
+                <label class="form-label fw-semibold">
+                    Choix de réponses
+                    <small class="text-muted fw-normal ms-1">(coche la bonne réponse)</small>
+                </label>
+
+                ${[0,1,2,3].map(j => `
+                <div class="input-group mb-2">
+                    <div class="input-group-text">
+                        <input type="radio"
+                               name="correct-q${i}"
+                               onchange="marquerCorrect(${i}, ${j})"
+                               title="Bonne réponse" />
+                    </div>
+                    <input type="text"
+                           name="Questions[${i}].Choix[${j}].Texte"
+                           class="form-control"
+                           placeholder="Choix ${j + 1}"
+                           required />
+                    <input type="hidden"
+                           name="Questions[${i}].Choix[${j}].EstCorrect"
+                           id="estcorrect-${i}-${j}"
+                           value="false" />
+                </div>`).join('')}
+
+            </div>
+        </div>`;
+
+        container.insertAdjacentHTML('beforeend', html);
+        questionIndex++;
+        mettreAJourBouton();
+    }
+
+    function marquerCorrect(questionIdx, choixIdx) {
+        // Remettre tous les choix de cette question à false
+        for (let j = 0; j < 4; j++) {
+            const el = document.getElementById(`estcorrect-${questionIdx}-${j}`);
+            if (el) el.value = 'false';
+        }
+        // Marquer le choix sélectionné comme correct
+        const correct = document.getElementById(`estcorrect-${questionIdx}-${choixIdx}`);
+        if (correct) correct.value = 'true';
+    }
+
+    function supprimerQuestion(i) {
+        const card = document.getElementById(`question-${i}`);
+        if (card) card.remove();
+        mettreAJourBouton();
+    }
+
+    function mettreAJourBouton() {
+        const questions = document.querySelectorAll('[id^="question-"]');
+        document.getElementById('btnSoumettre').disabled = questions.length === 0;
+    }
+
+    // Ajouter une première question automatiquement au chargement
+    ajouterQuestion();
+</script>
+}

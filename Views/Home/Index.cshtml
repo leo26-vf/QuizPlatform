@@ -1,0 +1,58 @@
+﻿@{
+    ViewData["Title"] = "Accueil";
+}
+
+<div class="row justify-content-center mt-5">
+<div class="col-lg-6 text-center">
+
+    <i class="bi bi-patch-question-fill text-warning" style="font-size:4rem"></i>
+    <h1 class="h2 fw-bold mt-3 mb-2">Bienvenue sur QuizPlatform</h1>
+    <p class="text-muted mb-5">Choisissez votre espace pour continuer</p>
+
+    <div class="row g-3">
+
+        <!-- Carte Enseignant -->
+        <div class="col-md-6">
+            <a asp-controller="Quiz" asp-action="Index"
+               class="text-decoration-none">
+                <div class="card h-100 border-2 p-4 text-center
+                            card-hover" style="border-color:#dee2e6;
+                            transition: all .2s">
+                    <i class="bi bi-person-workspace text-dark mb-3"
+                       style="font-size:2.5rem"></i>
+                    <h5 class="fw-bold mb-1">Enseignant</h5>
+                    <p class="text-muted small mb-0">
+                        Créer et gérer vos quiz
+                    </p>
+                </div>
+            </a>
+        </div>
+
+        <!-- Carte Étudiant -->
+        <div class="col-md-6">
+            <a asp-controller="Etudiant" asp-action="Index"
+               class="text-decoration-none">
+                <div class="card h-100 border-2 p-4 text-center
+                            card-hover" style="border-color:#dee2e6;
+                            transition: all .2s">
+                    <i class="bi bi-mortarboard text-dark mb-3"
+                       style="font-size:2.5rem"></i>
+                    <h5 class="fw-bold mb-1">Étudiant</h5>
+                    <p class="text-muted small mb-0">
+                        Passer un quiz et voir mes résultats
+                    </p>
+                </div>
+            </a>
+        </div>
+
+    </div>
+</div>
+</div>
+
+<style>
+    .card-hover:hover {
+        border-color: #212529 !important;
+        transform: translateY(-3px);
+        box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+    }
+</style>
